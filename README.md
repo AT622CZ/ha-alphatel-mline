@@ -1,5 +1,10 @@
 # Alphatel M-LINE → Home Assistant
 
+> **Stav:** ve vývoji. Ověřeno na jedné ústředně M-LINE (firmware 0x45) s Home Assistant 2026.9; zápis konfigurace zatím testován jen proti simulátoru.
+> **Status:** work in progress, tested on a single Alphatel M-LINE PBX. Documentation is in Czech for now.
+
+**Instalace přes HACS:** HACS → ⋮ → Vlastní repozitáře → `https://github.com/AT622CZ/ha-alphatel-mline`, typ *Integrace*.
+
 Vlastní integrace pro ústřednu Alphatel M-LINE / T-LINE přes RS-232. Protokol
 jsem získal disassemblováním programu `TSET.EXE` (Turbo Pascal 6).
 
