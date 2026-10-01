@@ -1,0 +1,132 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Alphatel M-LINE",
+        "description": "Sériový port, na kterém je ústředna (2400 Bd, 8N1, nulový modem).",
+        "data": {
+          "port": "Sériový port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Ústředna na tomto portu neodpovídá.",
+      "unknown": "Neočekávaná chyba."
+    },
+    "abort": {
+      "already_configured": "Tento port je už nastavený."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Nastavení M-LINE",
+        "data": {
+          "scan_interval": "Interval dotazování",
+          "extensions": "Zapojené vnitřní linky",
+          "trunks": "Zapojené státní linky",
+          "sync_time_daily": "Každý den ve 3:05 nastavit hodiny ústředny",
+          "restore_after_power_loss": "Po výpadku napájení ústředny obnovit hodiny, přesměrování, buzení a zpřístupnění z Home Assistantu"
+        }
+      }
+    }
+  },
+  "services": {
+    "sync_time": {
+      "name": "Nastavit čas ústředny",
+      "description": "Zapíše do ústředny aktuální místní čas Home Assistantu."
+    },
+    "read_memory": {
+      "name": "Číst paměť",
+      "description": "Přečte surové bajty z paměti ústředny (pro ladění).",
+      "fields": {
+        "address": {
+          "name": "Adresa",
+          "description": "Počáteční adresa (0-65535)."
+        },
+        "length": {
+          "name": "Délka",
+          "description": "Počet bajtů (1-256)."
+        }
+      }
+    },
+    "set_redirect": {
+      "name": "Nastavit přesměrování",
+      "description": "Jako 53..56 + linka z telefonu; mode off přesměrování zruší.",
+      "fields": {
+        "line": {
+          "name": "Linka",
+          "description": "Pobočka 21..38."
+        },
+        "mode": {
+          "name": "Druh",
+          "description": "off, always (53), busy (54), no_answer (55), busy_no_answer (56)."
+        },
+        "target": {
+          "name": "Kam",
+          "description": "Pobočka, na kterou se volání přesměruje."
+        }
+      }
+    },
+    "set_alarm": {
+      "name": "Nastavit buzení",
+      "description": "Jako 75/76 hh mm z telefonu; bez času se buzení zruší.",
+      "fields": {
+        "line": {
+          "name": "Linka",
+          "description": "Pobočka 21..38."
+        },
+        "daily": {
+          "name": "Každý den",
+          "description": "Denně (76) místo jednou (75)."
+        },
+        "time": {
+          "name": "Čas",
+          "description": "Prázdné = zrušit."
+        }
+      }
+    },
+    "set_access": {
+      "name": "Nastavit zpřístupnění",
+      "description": "Jako 5 9x / 6 9x: zda pobočka zvoní pro státní linku.",
+      "fields": {
+        "line": {
+          "name": "Linka",
+          "description": "Pobočka 21..38."
+        },
+        "trunk": {
+          "name": "Státní linka",
+          "description": "91..94."
+        },
+        "enabled": {
+          "name": "Zvoní",
+          "description": "Zapnuto nebo vypnuto."
+        }
+      }
+    },
+    "cancel": {
+      "name": "Zrušit služby",
+      "description": "Jako 62..64 / 72 6x: zrušení pro jednu linku nebo celou ústřednu.",
+      "fields": {
+        "what": {
+          "name": "Co",
+          "description": "redirects, callbacks, access, alarms, general, parking."
+        },
+        "line": {
+          "name": "Linka",
+          "description": "Prázdné = celá ústředna."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "yes_no": {
+        "state": {
+          "on": "ano",
+          "off": "ne"
+        }
+      }
+    }
+  }
+}

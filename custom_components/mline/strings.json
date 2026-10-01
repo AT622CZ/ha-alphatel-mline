@@ -1,0 +1,132 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Alphatel M-LINE",
+        "description": "Serial port with the exchange (2400 Bd, 8N1, null-modem cable).",
+        "data": {
+          "port": "Serial port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The exchange does not answer on this port.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This port is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "M-LINE options",
+        "data": {
+          "scan_interval": "Polling interval",
+          "extensions": "Installed extensions",
+          "trunks": "Installed trunk lines",
+          "sync_time_daily": "Set the exchange clock every day at 03:05",
+          "restore_after_power_loss": "After a power loss of the exchange restore clock, redirects, alarms and trunk access from Home Assistant"
+        }
+      }
+    }
+  },
+  "services": {
+    "sync_time": {
+      "name": "Set exchange clock",
+      "description": "Writes the current Home Assistant local time into the exchange."
+    },
+    "read_memory": {
+      "name": "Read memory",
+      "description": "Reads raw bytes from the exchange (for debugging).",
+      "fields": {
+        "address": {
+          "name": "Address",
+          "description": "Start address (0-65535)."
+        },
+        "length": {
+          "name": "Length",
+          "description": "Number of bytes (1-256)."
+        }
+      }
+    },
+    "set_redirect": {
+      "name": "Set call redirect",
+      "description": "Like 53..56 + line from the phone; mode off cancels it.",
+      "fields": {
+        "line": {
+          "name": "Line",
+          "description": "Extension 21..38."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "off, always (53), busy (54), no_answer (55), busy_no_answer (56)."
+        },
+        "target": {
+          "name": "Target",
+          "description": "Extension the calls go to."
+        }
+      }
+    },
+    "set_alarm": {
+      "name": "Set wake-up alarm",
+      "description": "Like 75/76 hh mm from the phone; without time the alarm is cancelled.",
+      "fields": {
+        "line": {
+          "name": "Line",
+          "description": "Extension 21..38."
+        },
+        "daily": {
+          "name": "Every day",
+          "description": "Daily (76) instead of once (75)."
+        },
+        "time": {
+          "name": "Time",
+          "description": "Empty = cancel."
+        }
+      }
+    },
+    "set_access": {
+      "name": "Set trunk access",
+      "description": "Like 5 9x / 6 9x: whether the extension rings for a trunk line.",
+      "fields": {
+        "line": {
+          "name": "Line",
+          "description": "Extension 21..38."
+        },
+        "trunk": {
+          "name": "Trunk",
+          "description": "91..94."
+        },
+        "enabled": {
+          "name": "Rings",
+          "description": "On or off."
+        }
+      }
+    },
+    "cancel": {
+      "name": "Cancel services",
+      "description": "Like 62..64 / 72 6x: cancel for one line or the whole exchange.",
+      "fields": {
+        "what": {
+          "name": "What",
+          "description": "redirects, callbacks, access, alarms, general, parking."
+        },
+        "line": {
+          "name": "Line",
+          "description": "Empty = whole exchange."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "yes_no": {
+        "state": {
+          "on": "yes",
+          "off": "no"
+        }
+      }
+    }
+  }
+}

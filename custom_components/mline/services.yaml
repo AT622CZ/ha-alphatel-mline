@@ -1,0 +1,102 @@
+sync_time:
+read_memory:
+  fields:
+    address:
+      required: true
+      example: 33263
+      selector:
+        number:
+          min: 0
+          max: 65535
+          mode: box
+    length:
+      default: 16
+      selector:
+        number:
+          min: 1
+          max: 256
+          mode: box
+set_redirect:
+  fields:
+    line:
+      required: true
+      example: 23
+      selector:
+        number:
+          min: 21
+          max: 38
+          mode: box
+    mode:
+      required: true
+      selector:
+        select:
+          options:
+            - "off"
+            - always
+            - busy
+            - no_answer
+            - busy_no_answer
+    target:
+      example: 25
+      selector:
+        number:
+          min: 21
+          max: 38
+          mode: box
+set_alarm:
+  fields:
+    line:
+      required: true
+      example: 23
+      selector:
+        number:
+          min: 21
+          max: 38
+          mode: box
+    daily:
+      default: false
+      selector:
+        boolean:
+    time:
+      example: "06:30"
+      selector:
+        time:
+set_access:
+  fields:
+    line:
+      required: true
+      selector:
+        number:
+          min: 21
+          max: 38
+          mode: box
+    trunk:
+      required: true
+      selector:
+        number:
+          min: 91
+          max: 94
+          mode: box
+    enabled:
+      required: true
+      selector:
+        boolean:
+cancel:
+  fields:
+    what:
+      required: true
+      selector:
+        select:
+          options:
+            - redirects
+            - callbacks
+            - access
+            - alarms
+            - general
+            - parking
+    line:
+      selector:
+        number:
+          min: 21
+          max: 38
+          mode: box

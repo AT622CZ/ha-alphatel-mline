@@ -1,0 +1,17 @@
+{
+  "domain": "mline",
+  "name": "Alphatel M-LINE",
+  "codeowners": [
+    "@AT622CZ"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/AT622CZ/ha-alphatel-mline",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/AT622CZ/ha-alphatel-mline/issues",
+  "requirements": [
+    "pyserial>=3.5"
+  ],
+  "version": "0.1.0"
+}
