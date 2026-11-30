@@ -35,12 +35,17 @@ class FakeExchange:
         self.addr = 0
         self.log: list[str] = []
         self.drop_every = drop_every
+        self.busy_after_apply = 0  # bytes ignored after "apply configuration"
+        self._busy = 0
         self._n = 0
 
     # serial API
     def write(self, data: bytes) -> None:
         for b in data:
             self._n += 1
+            if self._busy:
+                self._busy -= 1
+                continue  # storing settings, deaf
             if self.drop_every and self._n % self.drop_every == 0:
                 continue  # byte lost on the line
             self._rx(b)
@@ -97,9 +102,12 @@ class FakeExchange:
             self.addr += 1
             self.state = "cmd"
         elif st == "endcmd":
-            self._echo(b)
             self.log.append(f"end:{c}")
             self.state = "idle"
+            if c == "E" and self.busy_after_apply:
+                self._busy = self.busy_after_apply  # like the real M-LINE: no echo
+                return
+            self._echo(b)
 
 
 def _client(fake: FakeExchange) -> proto.MLineClient:
@@ -322,3 +330,15 @@ def test_config_write_applies_with_e():
     assert fields["call_class"].get(raw) == "regional"
     assert proto.trunk_fields(92)["call_log"].get(raw) == "pulses"
     assert proto.trunk_fields(91)["call_log"].get(raw) == "always"
+
+
+def test_apply_waits_for_silent_exchange():
+    """Real M-LINE: no echo of the apply command, then deaf for a while."""
+    fake = FakeExchange()
+    fake.busy_after_apply = 25
+    client = _client(fake)
+    client.modify_config("lp", lambda old: b"\xf1")
+    assert fake.mem[0x81E8] == 0xF1
+    assert fake.log[-1] == "end:X"  # it answered a handshake again
+    with client.session() as pbx:
+        assert pbx.read(0x81E8, 1) == b"\xf1"

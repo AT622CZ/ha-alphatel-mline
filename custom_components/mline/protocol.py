@@ -48,6 +48,9 @@ _REJECT_END = ord("!")
 END_EXIT = ord("X")
 END_APPLY_CONFIG = ord("E")
 END_APPLY_CLOCK = ord("D")
+APPLY_COMMANDS = (END_APPLY_CONFIG, END_APPLY_CLOCK)
+# How long the exchange may stay silent while it stores applied settings.
+APPLY_WAIT = 40.0
 
 # TSET reads in blocks of 32 bytes, re-sending the address for every block.
 READ_BLOCK = 32
@@ -700,8 +703,24 @@ class MLineClient:
                     return
                 if rx == _REJECT_END:
                     raise MLineRejected(f"exchange rejected end command {command:#04x}")
+                if command in APPLY_COMMANDS:
+                    # Seen on a real M-LINE: after "apply configuration" it stores
+                    # the data and stays silent for ~10-15 s instead of echoing.
+                    self._wait_ready()
+                    return
             self._drain()
         raise MLineTimeout("exchange does not answer the end command")
+
+    def _wait_ready(self) -> None:
+        """Wait until the exchange answers a session handshake again."""
+        deadline = time.monotonic() + APPLY_WAIT
+        while time.monotonic() < deadline:
+            self._drain()
+            if self._echo(_S) and self._echo(_T):
+                self._end(END_EXIT)
+                return
+            time.sleep(0.5)
+        raise MLineTimeout(f"exchange still busy {APPLY_WAIT:.0f} s after applying settings")
 
     @contextmanager
     def session(self, end_command: int = END_EXIT) -> Iterator[MLineClient]:
