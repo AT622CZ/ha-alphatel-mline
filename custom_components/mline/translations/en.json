@@ -7,6 +7,13 @@
         "data": {
           "port": "Serial port"
         }
+      },
+      "reconfigure": {
+        "title": "Change serial port",
+        "description": "Pick the adapter the exchange is connected to (e.g. after moving Home Assistant to new hardware). Entities and settings are kept.",
+        "data": {
+          "port": "Serial port"
+        }
       }
     },
     "error": {
@@ -14,7 +21,8 @@
       "unknown": "Unexpected error."
     },
     "abort": {
-      "already_configured": "This port is already configured."
+      "already_configured": "This port is already configured.",
+      "reconfigure_successful": "The serial port was changed."
     }
   },
   "options": {
