@@ -3,14 +3,14 @@
     "step": {
       "user": {
         "title": "Alphatel M-LINE",
-        "description": "Sériový port, na kterém je ústředna (2400 Bd, 8N1, nulový modem).",
+        "description": "Sériový port, na kterém je ústředna (2400 Bd, 8N1, nulový modem). Nebo síťový převodník: socket://IP:port (např. socket://192.168.1.254:10001, v převodníku nastavte 2400 8N1).",
         "data": {
           "port": "Sériový port"
         }
       },
       "reconfigure": {
         "title": "Změna sériového portu",
-        "description": "Vyberte převodník, na kterém je ústředna (např. po přesunu Home Assistantu na nový hardware). Entity i nastavení zůstanou.",
+        "description": "Vyberte převodník, na kterém je ústředna (např. po přesunu Home Assistantu na nový hardware). Entity i nastavení zůstanou. Nebo síťový převodník: socket://IP:port (např. socket://192.168.1.254:10001, v převodníku nastavte 2400 8N1).",
         "data": {
           "port": "Sériový port"
         }

@@ -57,6 +57,18 @@ action:
   paralelní (II) tiskárnu. Záznamy hovorů zůstávají v paměti ústředny i bez
   tisku a integrace je čte odtamtud.
 
+## Síťový převodník Ethernet/RS-232
+
+Místo USB převodníku lze použít síťový převodník v režimu TCP server (např.
+Papouch GNOME232, výchozí IP 192.168.1.254, datový port 10001). Jako port zadejte
+`socket://IP:port`, např. `socket://192.168.1.254:10001`. Převodníky s RFC 2217
+lze zadat jako `rfc2217://IP:port`.
+
+* Rychlost a formát nastavte v převodníku: 2400 Bd, 8N1, bez řízení toku.
+* Kabel k zařízení je stejný jako u USB převodníku (převodník má konektor DB-9
+  samec zapojený jako PC).
+* Změnu portu u existující integrace: ⋮ → **Překonfigurovat**.
+
 ## Instalace
 
 1. Zkopírujte `custom_components/mline` do `/config/custom_components/mline` na RPi.

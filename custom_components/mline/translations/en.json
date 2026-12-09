@@ -3,14 +3,14 @@
     "step": {
       "user": {
         "title": "Alphatel M-LINE",
-        "description": "Serial port with the exchange (2400 Bd, 8N1, null-modem cable).",
+        "description": "Serial port with the exchange (2400 Bd, 8N1, null-modem cable). Or a network converter: socket://IP:port (e.g. socket://192.168.1.254:10001, set 2400 8N1 in the converter).",
         "data": {
           "port": "Serial port"
         }
       },
       "reconfigure": {
         "title": "Change serial port",
-        "description": "Pick the adapter the exchange is connected to (e.g. after moving Home Assistant to new hardware). Entities and settings are kept.",
+        "description": "Pick the adapter the exchange is connected to (e.g. after moving Home Assistant to new hardware). Entities and settings are kept. Or a network converter: socket://IP:port (e.g. socket://192.168.1.254:10001, set 2400 8N1 in the converter).",
         "data": {
           "port": "Serial port"
         }

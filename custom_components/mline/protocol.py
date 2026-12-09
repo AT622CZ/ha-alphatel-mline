@@ -463,6 +463,11 @@ class CallRecord:
         }
 
 
+def is_network_port(port: str) -> bool:
+    """socket://host:port or rfc2217://host:port instead of a device path."""
+    return "://" in port
+
+
 def ext_index(ext: int) -> int:
     """0..15 for extensions 21..28, 31..38."""
     try:
@@ -616,6 +621,18 @@ class MLineClient:
     def _open_serial(self) -> Any:
         import serial  # pylint: disable=import-outside-toplevel
 
+        if is_network_port(self.port):
+            # Ethernet/RS-232 converter, e.g. socket://192.168.1.254:10001 or
+            # rfc2217://...; set 2400 8N1 in the converter for a raw socket.
+            return serial.serial_for_url(
+                self.port,
+                baudrate=BAUDRATE,
+                bytesize=serial.EIGHTBITS,
+                parity=serial.PARITY_NONE,
+                stopbits=serial.STOPBITS_ONE,
+                timeout=self._timeout,
+                write_timeout=2,
+            )
         ser = serial.Serial(
             port=self.port,
             baudrate=BAUDRATE,

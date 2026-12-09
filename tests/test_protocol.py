@@ -342,3 +342,30 @@ def test_apply_waits_for_silent_exchange():
     assert fake.log[-1] == "end:X"  # it answered a handshake again
     with client.session() as pbx:
         assert pbx.read(0x81E8, 1) == b"\xf1"
+
+
+def _fake_serial_module(monkeypatch, calls):
+    import types
+
+    mod = types.ModuleType("serial")
+    mod.EIGHTBITS, mod.PARITY_NONE, mod.STOPBITS_ONE = 8, "N", 1
+
+    class Local:
+        def __init__(self, **kw):
+            calls.append(("Serial", kw))
+
+    mod.Serial = Local
+    mod.serial_for_url = lambda url, **kw: calls.append(("url", url, kw)) or object()
+    monkeypatch.setitem(sys.modules, "serial", mod)
+
+
+def test_network_converter_url(monkeypatch):
+    calls = []
+    _fake_serial_module(monkeypatch, calls)
+    proto.MLineClient("socket://192.168.1.254:10001")._open_serial()
+    kind, url, kw = calls[0]
+    assert (kind, url, kw["baudrate"]) == ("url", "socket://192.168.1.254:10001", 2400)
+    assert "exclusive" not in kw
+    calls.clear()
+    proto.MLineClient("/dev/ttyUSB0")._open_serial()
+    assert calls[0][0] == "Serial" and calls[0][1]["exclusive"] is True
