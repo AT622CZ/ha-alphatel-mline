@@ -589,6 +589,11 @@ def calllog_valid_ptr(ptr: int) -> bool:
     )
 
 
+def calllog_previous(ptr: int) -> int:
+    """Address of the record before ``ptr`` in the ring."""
+    return (CALLLOG_END if ptr == CALLLOG_BEGIN else ptr) - CALL_RECORD_SIZE
+
+
 def calllog_contains(ptr: int, oldest: int, write_ptr: int) -> bool:
     """True if ``ptr`` lies in the used part [oldest, write_ptr] of the ring."""
     size = CALLLOG_END - CALLLOG_BEGIN

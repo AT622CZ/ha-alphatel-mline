@@ -46,6 +46,7 @@ from .protocol import (
     Services,
     calllog_contains,
     calllog_count,
+    calllog_previous,
     calllog_valid_ptr,
     extensions_in,
 )
@@ -79,6 +80,7 @@ class _PollResult:
     clock: datetime | None = None
     calls_in_memory: int | None = None
     new_calls: list[CallRecord] = field(default_factory=list)
+    previous_call: CallRecord | None = None
     call_ptr: int | None = None
     services: Services | None = None
     clock_read: bool = False
@@ -237,6 +239,15 @@ class MLineCoordinator(DataUpdateCoordinator[MLineData]):
                         result.new_calls, result.call_ptr = pbx.read_call_records(
                             ptr, write_ptr, MAX_RECORDS_PER_POLL
                         )
+                    if (
+                        self._last_call is None
+                        and not result.new_calls
+                        and oldest != write_ptr
+                    ):
+                        # After a restart show the newest call the exchange holds.
+                        newest = calllog_previous(write_ptr)
+                        records, _ = pbx.read_call_records(newest, write_ptr, 1)
+                        result.previous_call = records[-1] if records else None
                 else:
                     _LOGGER.debug(
                         "unexpected call log pointers %#06x %#06x", oldest, write_ptr
@@ -270,6 +281,8 @@ class MLineCoordinator(DataUpdateCoordinator[MLineData]):
             self._clock = result.clock
         if result.calls_in_memory is not None:
             self._calls_in_memory = result.calls_in_memory
+        if result.previous_call is not None:
+            self._last_call = result.previous_call  # shown only, no event
         for record in result.new_calls:
             self._last_call = record
             self.fire(EVENT_CALL, record.as_dict())

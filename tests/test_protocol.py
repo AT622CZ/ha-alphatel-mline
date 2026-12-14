@@ -369,3 +369,9 @@ def test_network_converter_url(monkeypatch):
     calls.clear()
     proto.MLineClient("/dev/ttyUSB0")._open_serial()
     assert calls[0][0] == "Serial" and calls[0][1]["exclusive"] is True
+
+
+def test_calllog_previous_wraps():
+    begin, end = proto.CALLLOG_BEGIN, proto.CALLLOG_END
+    assert proto.calllog_previous(begin + 32) == begin + 16
+    assert proto.calllog_previous(begin) == end - 16
