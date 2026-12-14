@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
-from homeassistant.components.binary_sensor import BinarySensorEntity
+from typing import Any
+
+from homeassistant.components.binary_sensor import (
+    BinarySensorDeviceClass,
+    BinarySensorEntity,
+)
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -22,7 +28,7 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     extensions = [int(e) for e in entry.options.get(CONF_EXTENSIONS, EXTENSIONS)]
     trunks = [int(t) for t in entry.options.get(CONF_TRUNKS, TRUNKS)]
-    entities: list[BinarySensorEntity] = []
+    entities: list[BinarySensorEntity] = [CommunicationSensor(coordinator)]
     for ext in extensions:
         entities.append(ExtensionOffHook(coordinator, ext))
         entities.append(ExtensionRinging(coordinator, ext))
@@ -32,6 +38,35 @@ async def async_setup_entry(
         entities.append(GeneralAccess(coordinator, trunk))
     entities.append(RedirectLock(coordinator))
     async_add_entities(entities)
+
+
+class CommunicationSensor(MLineEntity, BinarySensorEntity):
+    """On while the device really answers; stays available when it does not."""
+
+    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_name = "Komunikace"
+
+    def __init__(self, coordinator: MLineCoordinator) -> None:
+        super().__init__(coordinator, "communication")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def is_on(self) -> bool:
+        return self.coordinator.last_update_success
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        # last_ok only while lost: it would otherwise change with every poll.
+        lost = not self.coordinator.last_update_success
+        return {
+            "port": self.coordinator.client.port,
+            "last_ok": self.coordinator.last_ok if lost else None,
+            "error": self.coordinator.last_error if lost else None,
+        }
 
 
 class GeneralAccess(ServiceEntity, BinarySensorEntity):

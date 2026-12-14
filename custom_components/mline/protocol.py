@@ -806,6 +806,11 @@ class MLineClient:
             self._drain()
             need_address = True
 
+    def ping(self) -> None:
+        """Open a session and read one byte; raises when nobody answers."""
+        with self.session() as pbx:
+            pbx.read_version()
+
     # -- high level (inside a session) --
 
     def read_status(self) -> RawStatus:

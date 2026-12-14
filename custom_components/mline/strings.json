@@ -136,5 +136,16 @@
         }
       }
     }
+  },
+  "issues": {
+    "no_communication": {
+      "title": "Exchange does not communicate",
+      "description": "The Alphatel M-LINE exchange does not answer on {port} ({error}).\n\nCheck its power, the null-modem cable (pushed fully in at both ends) and the USB adapter. Home Assistant keeps trying; this message disappears once the exchange answers."
+    }
+  },
+  "exceptions": {
+    "no_communication": {
+      "message": "The exchange does not answer on {port}: {error}"
+    }
   }
 }

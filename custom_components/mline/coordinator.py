@@ -8,11 +8,12 @@ from datetime import datetime, timedelta
 import logging
 import time
 
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.components import persistent_notification
 from homeassistant.util import dt as dt_util
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -27,11 +28,13 @@ from .const import (
     DOMAIN,
     EVENT_CALL,
     EVENT_RESTORED,
+    LOST_AFTER,
     MAX_RECORDS_PER_POLL,
     RESTORE_RETRY,
     RING_HOLD,
     SERVICES_INTERVAL,
 )
+from .link import LinkMonitor
 from .protocol import (
     EXTENSIONS,
     RESTORED_SERVICES,
@@ -100,6 +103,9 @@ class MLineCoordinator(DataUpdateCoordinator[MLineData]):
             ),
         )
         self.client = client
+        self.link = LinkMonitor(lost_after=LOST_AFTER)
+        self.last_ok: datetime | None = None
+        self.last_error: str | None = None
         self._store: Store[dict] = Store(
             hass, STORAGE_VERSION, f"{DOMAIN}.{entry.entry_id}"
         )
@@ -122,6 +128,58 @@ class MLineCoordinator(DataUpdateCoordinator[MLineData]):
         self._last_config_read = -CONFIG_INTERVAL
         self.power_lost = False
         self._last_services_read = -SERVICES_INTERVAL
+
+    # -- communication check --
+
+    @property
+    def _issue_id(self) -> str:
+        return f"no_communication_{self.config_entry.entry_id}"
+
+    @callback
+    def report_lost(self) -> None:
+        """Show the loss in Settings > Repairs."""
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            self._issue_id,
+            is_fixable=False,
+            severity=ir.IssueSeverity.ERROR,
+            translation_key="no_communication",
+            translation_placeholders={
+                "port": self.client.port,
+                "error": self.last_error or "-",
+            },
+        )
+
+    @callback
+    def _link_ok(self) -> None:
+        self.link.ok()
+        self.last_ok = dt_util.utcnow()
+        self.last_error = None
+        ir.async_delete_issue(self.hass, DOMAIN, self._issue_id)
+
+    @callback
+    def _link_failed(self, err: Exception) -> None:
+        self.last_error = str(err)
+        if self.link.failed() and self.config_entry.state is ConfigEntryState.LOADED:
+            # A reload repeats the setup check. It fails while the device is
+            # silent, so the integration itself shows the error until it answers.
+            _LOGGER.error("M-LINE: communication lost (%s), reloading", err)
+            self.report_lost()
+            self.hass.config_entries.async_schedule_reload(self.config_entry.entry_id)
+
+    async def async_verify(self) -> None:
+        """Ask the device right now; raises when it does not answer."""
+        try:
+            await self.hass.async_add_executor_job(self.client.ping)
+        except MLineError as err:
+            await self.async_request_refresh()
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="no_communication",
+                translation_placeholders={"port": self.client.port, "error": str(err)},
+            ) from err
+        await self.async_request_refresh()
 
     async def async_load(self) -> None:
         stored = await self._store.async_load()
@@ -198,7 +256,13 @@ class MLineCoordinator(DataUpdateCoordinator[MLineData]):
         try:
             result = await self.hass.async_add_executor_job(self._poll)
         except MLineError as err:
-            raise UpdateFailed(f"M-LINE: {err}") from err
+            self._link_failed(err)
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="no_communication",
+                translation_placeholders={"port": self.client.port, "error": str(err)},
+            ) from err
+        self._link_ok()
 
         if result.version is not None:
             self._version = result.version

@@ -30,7 +30,7 @@ async def async_setup_entry(
     c = entry.runtime_data
     client = c.client
     extensions, _ = configured_lines(entry)
-    entities: list[ButtonEntity] = [SyncTimeButton(c)]
+    entities: list[ButtonEntity] = [SyncTimeButton(c), VerifyButton(c)]
     for ext in extensions:
         entities += [
             ActionButton(c, f"cancel_callback_{ext}", f"Linka {ext} zrušit zpětné vyzvonění",
@@ -58,6 +58,24 @@ class SyncTimeButton(MLineEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         await async_sync_time(self.hass, self.coordinator)
+
+
+class VerifyButton(MLineEntity, ButtonEntity):
+    """Ask the device now; pressing fails with an error when it is silent."""
+
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:lan-check"
+    _attr_name = "Ověřit komunikaci"
+
+    def __init__(self, coordinator: MLineCoordinator) -> None:
+        super().__init__(coordinator, "verify_communication")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    async def async_press(self) -> None:
+        await self.coordinator.async_verify()
 
 
 class ActionButton(ServiceEntity, ButtonEntity):

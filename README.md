@@ -69,6 +69,33 @@ lze zadat jako `rfc2217://IP:port`.
   samec zapojený jako PC).
 * Změnu portu u existující integrace: ⋮ → **Překonfigurovat**.
 
+## Kontrola komunikace
+
+Integrace hlásí „v pořádku“ jen tehdy, když ústředna opravdu odpovídá.
+
+* **Ověření na požádání:** v integraci ⋮ → **Znovu načíst**. Když ústředna
+  neodpoví, integrace zůstane s chybou a HA to samo zkouší znovu. Totéž bez
+  načítání udělá tlačítko **Ověřit komunikaci** (při neúspěchu skončí chybou).
+* **Ztráta za provozu:** `binary_sensor` **Komunikace** přejde na *Odpojeno*
+  a ostatní entity na *Nedostupné*. Trvá-li to minutu, přibude hlášení v
+  **Nastavení → Opravy** a chybu ukáže i sama integrace. Po obnovení spojení
+  vše zmizí samo.
+
+Upozornění na telefon (dokud je integrace v chybě, je senzor *Nedostupné*, proto
+oba stavy; ID entity si upravte podle své instalace):
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.alphatel_m_line_komunikace
+    to: ["off", "unavailable"]
+    for: "00:02:00"
+actions:
+  - action: notify.mobile_app_telefon
+    data:
+      message: "Ústředna nekomunikuje!"
+```
+
 ## Instalace
 
 1. Zkopírujte `custom_components/mline` do `/config/custom_components/mline` na RPi.

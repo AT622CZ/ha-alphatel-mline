@@ -7,7 +7,12 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.config_entries import (
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+    OptionsFlowWithReload,
+)
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
     BooleanSelector,
@@ -156,7 +161,7 @@ class MLineConfigFlow(ConfigFlow, domain=DOMAIN):
         return MLineOptionsFlow()
 
 
-class MLineOptionsFlow(OptionsFlow):
+class MLineOptionsFlow(OptionsFlowWithReload):
     """Polling interval, installed lines, daily clock sync."""
 
     async def async_step_init(

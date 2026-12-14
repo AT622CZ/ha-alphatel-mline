@@ -136,5 +136,16 @@
         }
       }
     }
+  },
+  "issues": {
+    "no_communication": {
+      "title": "Ústředna nekomunikuje",
+      "description": "Ústředna Alphatel M-LINE neodpovídá na portu {port} ({error}).\n\nZkontrolujte její napájení, kabel (nulový modem, na obou koncích zasunutý až na doraz) a USB převodník. Home Assistant to zkouší dál a hlášení zmizí samo, jakmile ústředna odpoví."
+    }
+  },
+  "exceptions": {
+    "no_communication": {
+      "message": "Ústředna neodpovídá na portu {port}: {error}"
+    }
   }
 }

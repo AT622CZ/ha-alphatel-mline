@@ -15,8 +15,12 @@ from homeassistant.core import (
     SupportsResponse,
     callback,
 )
-from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import config_validation as cv, entity_registry as er
+from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
+from homeassistant.helpers import (
+    config_validation as cv,
+    entity_registry as er,
+    issue_registry as ir,
+)
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
@@ -210,7 +214,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: MLineConfigEntry) -> boo
     client = MLineClient(entry.data[CONF_PORT])
     coordinator = MLineCoordinator(hass, entry, client)
     await coordinator.async_load()
-    await coordinator.async_config_entry_first_refresh()
+    try:
+        await coordinator.async_config_entry_first_refresh()
+    except ConfigEntryNotReady:
+        # Shown as an error of the integration; HA keeps retrying on its own.
+        coordinator.report_lost()
+        await hass.async_add_executor_job(client.close)  # free the port
+        raise
     entry.runtime_data = coordinator
 
     if entry.options.get(CONF_SYNC_TIME_DAILY, False):
@@ -225,7 +235,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: MLineConfigEntry) -> boo
             async_track_time_change(hass, _daily_sync, hour=3, minute=5, second=0)
         )
 
-    entry.async_on_unload(entry.add_update_listener(_async_reload))
     _remove_stale_entities(hass, entry)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -253,13 +262,14 @@ def _remove_stale_entities(hass: HomeAssistant, entry: MLineConfigEntry) -> None
             registry.async_remove(entity.entity_id)
 
 
-async def _async_reload(hass: HomeAssistant, entry: MLineConfigEntry) -> None:
-    await hass.config_entries.async_reload(entry.entry_id)
-
-
 async def async_unload_entry(hass: HomeAssistant, entry: MLineConfigEntry) -> bool:
     """Unload a config entry."""
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:
         await hass.async_add_executor_job(entry.runtime_data.client.close)
     return unloaded
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Forget the "no communication" issue together with the entry."""
+    ir.async_delete_issue(hass, DOMAIN, f"no_communication_{entry.entry_id}")

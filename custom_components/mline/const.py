@@ -14,6 +14,8 @@ CONF_SYNC_TIME_DAILY = "sync_time_daily"
 CONF_RESTORE = "restore_after_power_loss"
 
 DEFAULT_SCAN_INTERVAL = 3  # seconds
+# Failing this long, the entry is reloaded and shows the error itself.
+LOST_AFTER = 60
 # Call log and clock are read only every N seconds (one record = 16 bytes at 2400 Bd).
 CALLLOG_INTERVAL = 30
 MAX_RECORDS_PER_POLL = 40
